@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 from groq import Groq
 from pydantic import BaseModel
 from pypdf import PdfReader
@@ -154,11 +156,25 @@ def read_pdf(file_path: Path):
 # FASTAPI ROUTES
 # ==================================================
 
+DIST_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if (DIST_DIR / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=DIST_DIR / "assets"), name="assets")
+
+
+@app.get("/favicon.svg")
+def favicon():
+    icon_file = DIST_DIR / "favicon.svg"
+    if icon_file.exists():
+        return FileResponse(icon_file, media_type="image/svg+xml")
+    return Response(status_code=404)
+
+
 @app.get("/")
 def home():
-    return {
-        "message": "Ye home page hai"
-    }
+    index_file = DIST_DIR / "index.html"
+    if index_file.exists():
+        return FileResponse(index_file)
+    return {"message": "Ye home page hai"}
 
 
 @app.post("/chat")
