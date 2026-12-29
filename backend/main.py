@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from groq import Groq
@@ -28,6 +29,22 @@ model = "openai/gpt-oss-120b"
 
 
 app = FastAPI()
+
+# Allow requests from the deployed frontend (comma-separated FRONTEND_ORIGIN)
+raw_origins = os.getenv("FRONTEND_ORIGIN", "")
+allowed_origins = [
+    origin.strip().rstrip("/")
+    for origin in raw_origins.split(",")
+    if origin.strip()
+] or ["*"]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
 
 # ==================================================
 # PYDANTIC MODELS
@@ -156,6 +173,7 @@ def read_pdf(file_path: Path):
 # FASTAPI ROUTES
 # ==================================================
 
+RESUME_PATH = Path(__file__).resolve().parent / "my_resume.pdf"
 DIST_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 if (DIST_DIR / "assets").exists():
     app.mount("/assets", StaticFiles(directory=DIST_DIR / "assets"), name="assets")
@@ -179,7 +197,7 @@ def home():
 
 @app.post("/chat")
 def chat(request: ChatRequest):
-    resume_text = read_pdf(Path("my_resume.pdf"))
+    resume_text = read_pdf(RESUME_PATH)
     resume = parse_resume(resume_text)
     answer = ask_candidate(request.question, resume)
     return {

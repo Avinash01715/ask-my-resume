@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+// Backend API base URL (set VITE_API_URL in production; empty uses Vite proxy in dev)
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+
 // Safe markdown components for assistant replies
 const markdownComponents = {
   a: ({ node, ...props }) => (
@@ -48,7 +51,7 @@ export default function App() {
     setIsLoading(true);
 
     try {
-      const response = await fetch("/chat", {
+      const response = await fetch(`${API_BASE_URL}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question }),
