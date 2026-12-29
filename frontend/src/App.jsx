@@ -19,7 +19,7 @@ const markdownComponents = {
 
 // Starter questions shown on the empty welcome screen
 const suggestions = [
-  "Summarize Avinash's experience",
+  "Give a quick summary of Avinash",
   "What are the key technical skills?",
   "Tell me about notable projects",
   "What is the education background?",

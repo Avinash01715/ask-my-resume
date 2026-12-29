@@ -60,11 +60,13 @@ class Resume(BaseModel):
     name: str | None = None
     email: str | None = None
     phone: str | None = None
+    summary: str | None = None
     total_experience_years: float | None = None
     skills: list[str] = []
     experiences: list[Experience] = []
     education: list[str] = []
     projects: list[str] = []
+    achievements: list[str] = []
     certifications: list[str] = []
 
 resume_schema = Resume.model_json_schema()
@@ -90,6 +92,8 @@ say
 "I don't have enough information to answer that."
 4. Be professional.
 5. Answer as if HR is interviewing this candidate.
+6. If asked about work experience and the candidate has no formal work experience listed, briefly state that no formal work or internship experience is listed and highlight relevant hands-on projects instead.
+7. Format answers cleanly using Markdown (short headings, bullet points, and bold labels where helpful).
 """
     response = client.chat.completions.create(
         model=model,
@@ -130,6 +134,7 @@ def parse_resume(resume_text):
     3. If a list has no information, return an empty list.
     4. Include internships inside experiences.
     5. Extract skills mentioned across the entire resume.
+    6. Extract the candidate's summary or objective into summary, and achievements, awards, or activities into achievements.
     """
     user_prompt = f"""
     Parse the following resume:
